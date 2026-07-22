@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>拾音 · 录音知识管家</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/polish.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">拾</span><div><strong>拾音</strong><small>Recording Intelligence</small></div></div>
+      <nav class="nav" aria-label="主导航">
+        <button class="nav-item active" data-view="dashboard"><span class="nav-icon">⌂</span><span>录音工作台</span></button>
+        <button class="nav-item" data-view="assistant"><span class="nav-icon">◇</span><span>录音管家</span><i class="online-dot"></i></button>
+      </nav>
+      <div class="system-card">
+        <div class="system-row"><span><i class="online-dot"></i> 服务运行中</span><b>在线</b></div>
+        <div class="system-meta"><span>PostgreSQL</span><span>Celery</span><span>glm-5</span></div>
+      </div>
+      <div class="sidebar-foot"><span>本地安全模式</span><small>仅 127.0.0.1 可访问</small></div>
+    </aside>
+
+    <main class="workspace">
+      <section id="dashboard-view" class="view active" data-screen-label="录音工作台">
+        <header class="topbar">
+          <div><p class="eyebrow">RECORDING LIBRARY</p><h1>录音工作台</h1><p class="subhead">让每段声音变成可查找、可追溯的知识。</p></div>
+          <div class="top-actions"><button class="button ghost" id="scan">扫描目录</button><button class="button primary" id="upload-trigger">上传录音</button></div>
+        </header>
+        {% if insecure_asr %}<div class="security-note"><strong>传输提醒</strong><span>当前 ASR 使用普通 HTTP，音频传输未加密。建议配置 HTTPS 与接口鉴权。</span><button aria-label="关闭">×</button></div>{% endif %}
+        <section id="stats" class="stats" aria-label="任务统计"></section>
+        <section class="content-card">
+          <div class="card-head">
+            <div><h2>录音资料库</h2><p>管理逐字稿、AI 分析与归档文档</p></div>
+            <div class="search-wrap"><span>⌕</span><input id="search" placeholder="搜索标题、主题、关键词或逐字稿"><button id="search-btn">搜索</button></div>
+          </div>
+          <div class="dropzone" id="drop"><input id="file" type="file" accept=".wav,.m4a,.mp3,.flac,.ogg,.aac,.wma"><div class="upload-symbol">＋</div><div><strong>拖入音频即可开始沉淀</strong><span>支持 WAV、M4A、MP3、FLAC、OGG、AAC、WMA</span></div><em id="upload-msg"></em></div>
+          <div class="table-wrap"><table><thead><tr><th>录音</th><th>处理状态</th><th>AI 分析</th><th>语言</th><th>创建时间</th><th></th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty"><b>还没有录音</b><span>上传文件或扫描录音目录开始使用</span></div></div>
+        </section>
+      </section>
+
+      <section id="assistant-view" class="view assistant-view" data-screen-label="录音管家">
+        <header class="topbar assistant-head">
+          <div><p class="eyebrow">KNOWLEDGE CONCIERGE</p><h1>录音管家</h1><p class="subhead">从真实录音中寻找答案，所有结论都有出处。</p></div>
+          <div class="model-pill"><i class="online-dot"></i><span>glm-5</span><small>已连接</small></div>
+        </header>
+        <div class="assistant-layout">
+          <section class="chat-panel">
+            <div id="conversation" class="conversation">
+              <article class="message assistant welcome">
+                <div class="avatar">拾</div><div class="bubble"><p>你好，我是你的录音管家。</p><span>我可以查找录音、总结讨论主题、整理待办，也能在你确认后重新执行失败任务。</span>
+                <div class="suggestions"><button>上周有哪些录音？</button><button>总结本月主要讨论</button><button>列出本周待办</button></div></div>
+              </article>
+              {% if not llm_enabled %}<article class="message system">LLM 尚未启用，请填写 .env 后重启服务。</article>{% endif %}
+            </div>
+            <form id="chat-form" class="composer"><textarea id="chat-input" rows="1" placeholder="询问你的录音，例如：哪些录音提到了 Function Calling？" required></textarea><div class="composer-foot"><span>回答将引用真实录音 · 修改操作需要确认</span><button type="submit" aria-label="发送">发送</button></div></form>
+          </section>
+          <aside class="assistant-aside">
+            <div class="aside-card"><p class="eyebrow">CAPABILITIES</p><h3>我可以帮你</h3><ul><li><b>检索</b><span>按日期、主题和关键词查找</span></li><li><b>归纳</b><span>总结周报、结论与待办</span></li><li><b>操作</b><span>经确认后重试或重生成</span></li></ul></div>
+            <div class="aside-card source-guide"><p class="eyebrow">TRUSTED ANSWERS</p><h3>答案有据可查</h3><p>管家回答会附带录音 ID、标题和 Word 下载入口，减少模型编造。</p></div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="detail"><button class="dialog-close" aria-label="关闭">×</button><p class="eyebrow">RECORDING DETAIL</p><h2></h2><div class="detail-meta"></div><div class="error"></div><audio controls></audio><h3>完整逐字稿</h3><pre></pre></dialog>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+audio_dir = "/home/yqy/Projects/recording-agent/recordings"
+result_dir = "/home/yqy/Projects/recording-agent/recordings/result"
+
+asr_url = "http://183.147.142.111:25570/api/v1/asr"
+language = "auto"
+request_timeout_seconds = 1800
+max_retries = 3
+
+host = "127.0.0.1"
+port = 8765
+scan_interval_seconds = 30
+stable_seconds = 5
+max_upload_mb = 2048
+

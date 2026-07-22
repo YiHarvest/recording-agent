@@ -1,0 +1,25 @@
+:root{font-family:-apple-system,"SF Pro Text","Segoe UI","Microsoft YaHei UI","PingFang SC","Noto Sans SC",sans-serif}
+::selection{background:#dbe6ff;color:#173a86}
+button,input,textarea{font-family:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #89aaff;outline-offset:2px}
+.workspace{background:#f3f5f8}
+.view{background:var(--canvas);box-shadow:0 0 0 24px var(--canvas)}
+.content-card,.chat-panel,.aside-card,.stat{border-radius:14px}
+.content-card,.chat-panel{box-shadow:0 18px 55px rgba(29,45,76,.08)}
+.stat{overflow:hidden;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.stat:hover{transform:translateY(-2px);border-color:#d6deeb;box-shadow:0 10px 24px rgba(26,43,75,.08)}
+.button,.top-actions button,.composer-foot button,.suggestions button,.actions button{transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease,color .16s ease}
+.button:hover,.top-actions button:hover,.composer-foot button:hover{transform:translateY(-1px)}
+.button.primary:hover,.composer-foot button:hover{box-shadow:0 8px 20px rgba(53,105,232,.3)}
+.nav-item{min-height:46px}.nav-item.active{box-shadow:inset 3px 0 #86a5ff,0 8px 22px rgba(0,0,0,.12)}
+.card-head{border-radius:14px 14px 0 0}.search-wrap,.dropzone,.model-pill,.source-card,.composer-foot button{border-radius:9px}
+tbody tr{transition:background-color .15s ease}tbody tr:hover{background:#f8faff}
+.record-title{font-size:13px}.badge{font-weight:650;letter-spacing:.01em}
+.conversation{background:#fcfdff}.bubble{border-radius:4px 14px 14px 14px;box-shadow:0 4px 14px rgba(30,47,76,.04)}.message.user .bubble{border-radius:14px 4px 14px 14px}
+.suggestions button:hover{border-color:#a8bce5;background:#f3f7ff;color:#254f9e}
+.source-card:hover{border-color:#9fb6e3;background:#f7f9ff}.confirm-card{border-radius:8px}
+.composer textarea::placeholder,.search-wrap input::placeholder{color:#a5adba}
+.sidebar{box-shadow:12px 0 38px rgba(12,20,34,.08)}
+*{scrollbar-width:thin;scrollbar-color:#c3ccda transparent}*::-webkit-scrollbar{width:8px;height:8px}*::-webkit-scrollbar-thumb{background:#c3ccda;border-radius:9px;border:2px solid transparent;background-clip:content-box}
+@media(max-width:680px){.view{box-shadow:none}.content-card,.chat-panel{border-radius:12px}.top-actions .ghost{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
