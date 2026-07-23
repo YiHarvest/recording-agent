@@ -4,68 +4,276 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>拾音 · 录音知识管家</title>
-  <link rel="stylesheet" href="/static/app.css">
-  <link rel="stylesheet" href="/static/polish.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50: '#f0f5ff', 100: '#e0ebff', 200: '#c7d9fe', 500: '#3569e8', 600: '#2457d6', 700: '#1a45b8' },
+            surface: { 50: '#f8fafc', 100: '#f4f6f9', 200: '#eef1f5', 300: '#e5e9f0' },
+            ink: { 600: '#172033', 500: '#2d3748', 400: '#4a5568' },
+            muted: '#6c768a',
+            success: '#13865f',
+            warning: '#a56712',
+            danger: '#c64242',
+          },
+          fontFamily: {
+            sans: ['-apple-system', 'SF Pro Text', 'PingFang SC', 'Noto Sans SC', 'sans-serif'],
+            mono: ['SF Mono', 'JetBrains Mono', 'Fira Code', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .scrollbar-thin {
+        scrollbar-width: thin;
+        scrollbar-color: #c3ccda transparent;
+      }
+      .scrollbar-thin::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      .scrollbar-thin::-webkit-scrollbar-thumb {
+        background: #c3ccda;
+        border-radius: 9px;
+        border: 2px solid transparent;
+        background-clip: content-box;
+      }
+    }
+  </style>
+  <style>
+    /* Markdown styles */
+    .md-content{line-height:1.7}
+    .md-content h1{font-size:1.25rem;font-weight:600;color:#172033;border-bottom:1px solid #e5e9f0;padding-bottom:0.5rem;margin:1.5rem 0 1rem}
+    .md-content h2{font-size:1.125rem;font-weight:600;color:#172033;margin:1.25rem 0 0.75rem}
+    .md-content h3{font-size:1rem;font-weight:600;color:#172033;margin:1rem 0 0.5rem}
+    .md-content p{margin:0.5rem 0}
+    .md-content ul{list-style:disc;margin:0.5rem 0;padding-left:1.5rem}
+    .md-content ol{list-style:decimal;margin:0.5rem 0;padding-left:1.5rem}
+    .md-content li{margin:0.25rem 0}
+    .md-content code{background:#eef1f5;color:#3569e8;padding:0.125rem 0.375rem;border-radius:0.25rem;font-size:0.875rem;font-family:"SF Mono","JetBrains Mono","Fira Code",monospace;border:1px solid #e5e9f0}
+    .md-content pre{background:#172033;border-radius:0.5rem;padding:1rem;margin:0.75rem 0;overflow-x:auto}
+    .md-content pre code{background:transparent;color:#e8ecf4;border:none;padding:0}
+    .md-content blockquote{border-left:4px solid #3569e8;background:#f0f5ff;padding:0.5rem 1rem;margin:0.75rem 0;color:#6c768a;font-style:italic}
+    .md-content table{width:100%;border-collapse:collapse;margin:0.75rem 0}
+    .md-content th{background:#f4f6f9;font-weight:600;text-align:left;padding:0.5rem 0.75rem;border:1px solid #e5e9f0}
+    .md-content td{padding:0.5rem 0.75rem;border:1px solid #e5e9f0}
+    .md-content a{color:#3569e8}
+    .md-content a:hover{text-decoration:underline}
+    .md-content hr{border:none;border-top:1px solid #e5e9f0;margin:1rem 0}
+    .md-content strong{font-weight:600}
+  </style>
 </head>
-<body>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <div class="brand"><span class="brand-mark">拾</span><div><strong>拾音</strong><small>Recording Intelligence</small></div></div>
-      <nav class="nav" aria-label="主导航">
-        <button class="nav-item active" data-view="dashboard"><span class="nav-icon">⌂</span><span>录音工作台</span></button>
-        <button class="nav-item" data-view="assistant"><span class="nav-icon">◇</span><span>录音管家</span><i class="online-dot"></i></button>
-      </nav>
-      <div class="system-card">
-        <div class="system-row"><span><i class="online-dot"></i> 服务运行中</span><b>在线</b></div>
-        <div class="system-meta"><span>PostgreSQL</span><span>Celery</span><span>glm-5</span></div>
+<body class="bg-surface-100 text-ink-600 font-sans min-h-screen">
+  <div class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside class="w-60 bg-ink-600 text-white flex flex-col fixed h-full z-10">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 px-5 pt-7 pb-8">
+        <span class="w-10 h-10 rounded-xl bg-white text-ink-600 flex items-center justify-center font-serif font-bold text-lg">拾</span>
+        <div>
+          <strong class="block text-lg tracking-wide">拾音</strong>
+          <small class="text-xs text-gray-400 font-serif tracking-wider">Recording Intelligence</small>
+        </div>
       </div>
-      <div class="sidebar-foot"><span>本地安全模式</span><small>仅 127.0.0.1 可访问</small></div>
+
+      <!-- Navigation -->
+      <nav class="flex-1 px-3 space-y-2">
+        <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-gray-300 hover:bg-white/10 transition-colors" data-view="dashboard">
+          <span class="text-xl">⌂</span>
+          <span>录音工作台</span>
+        </button>
+        <button onclick="switchView('assistant')" id="nav-assistant" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-gray-300 hover:bg-white/10 transition-colors" data-view="assistant">
+          <span class="text-xl">◇</span>
+          <span>录音管家</span>
+          <span class="ml-auto w-2 h-2 rounded-full bg-green-400"></span>
+        </button>
+      </nav>
+
+      <!-- System Status -->
+      <div class="mx-3 mb-4 p-4 border border-white/10 rounded-xl bg-white/5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-green-400"></span>
+            服务运行中
+          </span>
+          <b class="text-green-300 text-xs">在线</b>
+        </div>
+        <div class="flex gap-1.5 mt-3">
+          <span class="text-xs text-gray-500 border border-white/10 rounded px-2 py-1">PostgreSQL</span>
+          <span class="text-xs text-gray-500 border border-white/10 rounded px-2 py-1">Celery</span>
+          <span class="text-xs text-gray-500 border border-white/10 rounded px-2 py-1">glm-5</span>
+        </div>
+      </div>
+
+      <div class="px-5 pb-4 text-xs text-gray-500">
+        <span>本地安全模式</span>
+        <small class="block mt-1 text-gray-600">仅 127.0.0.1 可访问</small>
+      </div>
     </aside>
 
-    <main class="workspace">
-      <section id="dashboard-view" class="view active" data-screen-label="录音工作台">
-        <header class="topbar">
-          <div><p class="eyebrow">RECORDING LIBRARY</p><h1>录音工作台</h1><p class="subhead">让每段声音变成可查找、可追溯的知识。</p></div>
-          <div class="top-actions"><button class="button ghost" id="scan">扫描目录</button><button class="button primary" id="upload-trigger">上传录音</button></div>
-        </header>
-        {% if insecure_asr %}<div class="security-note"><strong>传输提醒</strong><span>当前 ASR 使用普通 HTTP，音频传输未加密。建议配置 HTTPS 与接口鉴权。</span><button aria-label="关闭">×</button></div>{% endif %}
-        <section id="stats" class="stats" aria-label="任务统计"></section>
-        <section class="content-card">
-          <div class="card-head">
-            <div><h2>录音资料库</h2><p>管理逐字稿、AI 分析与归档文档</p></div>
-            <div class="search-wrap"><span>⌕</span><input id="search" placeholder="搜索标题、主题、关键词或逐字稿"><button id="search-btn">搜索</button></div>
+    <!-- Main Content -->
+    <main class="flex-1 ml-60 p-8">
+      <!-- Dashboard View -->
+      <section id="dashboard-view" class="view active max-w-6xl mx-auto">
+        <!-- Header -->
+        <header class="flex items-start justify-between gap-6 mb-8">
+          <div>
+            <p class="text-xs font-bold tracking-widest text-muted uppercase mb-2">Recording Library</p>
+            <h1 class="text-3xl font-semibold tracking-tight">录音工作台</h1>
+            <p class="text-muted mt-2">让每段声音变成可查找、可追溯的知识。</p>
           </div>
-          <div class="dropzone" id="drop"><input id="file" type="file" accept=".wav,.m4a,.mp3,.flac,.ogg,.aac,.wma"><div class="upload-symbol">＋</div><div><strong>拖入音频即可开始沉淀</strong><span>支持 WAV、M4A、MP3、FLAC、OGG、AAC、WMA</span></div><em id="upload-msg"></em></div>
-          <div class="table-wrap"><table><thead><tr><th>录音</th><th>处理状态</th><th>AI 分析</th><th>语言</th><th>创建时间</th><th></th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty"><b>还没有录音</b><span>上传文件或扫描录音目录开始使用</span></div></div>
+          <div class="flex gap-3">
+            <button onclick="scan()" class="px-4 py-2.5 bg-white border border-surface-300 rounded-xl font-semibold text-sm hover:bg-surface-50 transition-colors focus:outline-none">扫描目录</button>
+            <button onclick="document.getElementById('file').click()" class="px-4 py-2.5 bg-brand-500 text-white rounded-xl font-semibold text-sm shadow-lg shadow-brand-500/25 hover:bg-brand-600 transition-colors focus:outline-none">上传录音</button>
+          </div>
+        </header>
+
+        <!-- Stats -->
+        <section id="stats" class="grid grid-cols-5 gap-3 mb-6"></section>
+
+        <!-- Content Card -->
+        <section class="bg-white rounded-2xl shadow-lg shadow-ink-600/5 overflow-hidden">
+          <!-- Card Header -->
+          <div class="flex items-center justify-between gap-6 px-6 py-5 border-b border-surface-300">
+            <div>
+              <h2 class="text-lg font-semibold">录音资料库</h2>
+              <p class="text-sm text-muted mt-1">管理逐字稿、AI 分析与归档文档</p>
+            </div>
+            <div class="flex items-center bg-surface-100 rounded-xl border border-surface-300">
+              <span class="pl-3 text-muted">⌕</span>
+              <input id="search" type="text" placeholder="搜索标题、主题、关键词或逐字稿" class="w-64 px-3 py-2.5 bg-transparent text-sm focus:outline-none" onkeydown="if(event.key==='Enter')refresh()">
+              <button onclick="refresh()" class="px-3 py-2.5 border-l border-surface-300 text-sm text-muted hover:text-ink-500 transition-colors focus:outline-none">搜索</button>
+            </div>
+          </div>
+
+          <!-- Dropzone -->
+          <div id="drop" class="mx-6 mt-5 p-4 border-2 border-dashed border-surface-300 rounded-xl flex items-center gap-4 cursor-pointer hover:border-brand-500 hover:bg-brand-50 transition-colors" onclick="document.getElementById('file').click()">
+            <input id="file" type="file" accept=".wav,.m4a,.mp3,.flac,.ogg,.aac,.wma" class="hidden" onchange="upload(this.files[0])">
+            <div class="w-9 h-9 rounded-full bg-brand-100 text-brand-500 flex items-center justify-center text-xl">＋</div>
+            <div>
+              <strong class="text-sm">拖入音频即可开始沉淀</strong>
+              <span class="block text-xs text-muted mt-0.5">支持 WAV、M4A、MP3、FLAC、OGG、AAC、WMA</span>
+            </div>
+            <em id="upload-msg" class="ml-auto text-sm text-brand-500 not-italic"></em>
+          </div>
+
+          <!-- Table -->
+          <div class="overflow-x-auto p-4">
+            <table class="w-full min-w-[800px]">
+              <thead>
+                <tr class="text-xs text-muted uppercase tracking-wide">
+                  <th class="text-left px-4 py-3 font-semibold">录音</th>
+                  <th class="text-left px-4 py-3 font-semibold">处理状态</th>
+                  <th class="text-left px-4 py-3 font-semibold">AI 分析</th>
+                  <th class="text-left px-4 py-3 font-semibold">语言</th>
+                  <th class="text-left px-4 py-3 font-semibold">创建时间</th>
+                  <th class="text-right px-4 py-3 font-semibold">操作</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+            <div id="empty" class="hidden text-center py-12">
+              <b class="block text-lg text-muted">还没有录音</b>
+              <span class="text-sm text-muted mt-1">上传文件或扫描录音目录开始使用</span>
+            </div>
+          </div>
         </section>
       </section>
 
-      <section id="assistant-view" class="view assistant-view" data-screen-label="录音管家">
-        <header class="topbar assistant-head">
-          <div><p class="eyebrow">KNOWLEDGE CONCIERGE</p><h1>录音管家</h1><p class="subhead">从真实录音中寻找答案，所有结论都有出处。</p></div>
-          <div class="model-pill"><i class="online-dot"></i><span>glm-5</span><small>已连接</small></div>
+      <!-- Assistant View -->
+      <section id="assistant-view" class="view hidden max-w-6xl mx-auto">
+        <!-- Header -->
+        <header class="flex items-start justify-between gap-6 mb-6">
+          <div>
+            <p class="text-xs font-bold tracking-widest text-muted uppercase mb-2">Knowledge Concierge</p>
+            <h1 class="text-3xl font-semibold tracking-tight">录音管家</h1>
+            <p class="text-muted mt-2">从真实录音中寻找答案，所有结论都有出处。</p>
+          </div>
+          <div class="flex items-center gap-3 px-4 py-2.5 bg-white border border-surface-300 rounded-xl">
+            <span class="w-2 h-2 rounded-full bg-green-400"></span>
+            <span class="font-semibold font-mono text-sm">glm-5</span>
+            <small class="text-xs text-muted">已连接</small>
+          </div>
         </header>
-        <div class="assistant-layout">
-          <section class="chat-panel">
-            <div id="conversation" class="conversation">
-              <article class="message assistant welcome">
-                <div class="avatar">拾</div><div class="bubble"><p>你好，我是你的录音管家。</p><span>我可以查找录音、总结讨论主题、整理待办，也能在你确认后重新执行失败任务。</span>
-                <div class="suggestions"><button>上周有哪些录音？</button><button>总结本月主要讨论</button><button>列出本周待办</button></div></div>
+
+        <div class="grid grid-cols-[1fr_280px] gap-5 h-[calc(100vh-200px)]">
+          <!-- Chat Panel -->
+          <section class="bg-white rounded-2xl shadow-lg shadow-ink-600/5 flex flex-col overflow-hidden">
+            <!-- Conversation -->
+            <div id="conversation" class="flex-1 overflow-y-auto p-6 space-y-6 scrollbar-thin">
+              <article class="flex gap-3">
+                <div class="w-9 h-9 rounded-lg bg-ink-600 text-white flex items-center justify-center text-sm font-serif flex-shrink-0">拾</div>
+                <div class="flex-1 bg-surface-50 rounded-xl rounded-tl-sm p-4 border border-surface-300 max-w-[85%]">
+                  <p class="font-medium">你好，我是你的录音管家。</p>
+                  <span class="text-sm text-muted mt-1 block">我可以查找录音、总结讨论主题、整理待办，也能在你确认后重新执行失败任务。</span>
+                  <div class="flex flex-wrap gap-2 mt-4">
+                    <button onclick="sendChat(this.textContent)" class="px-3 py-1.5 text-xs border border-surface-300 rounded-lg hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 transition-colors focus:outline-none">上周有哪些录音？</button>
+                    <button onclick="sendChat(this.textContent)" class="px-3 py-1.5 text-xs border border-surface-300 rounded-lg hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 transition-colors focus:outline-none">总结本月主要讨论</button>
+                    <button onclick="sendChat(this.textContent)" class="px-3 py-1.5 text-xs border border-surface-300 rounded-lg hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 transition-colors focus:outline-none">列出本周待办</button>
+                  </div>
+                </div>
               </article>
-              {% if not llm_enabled %}<article class="message system">LLM 尚未启用，请填写 .env 后重启服务。</article>{% endif %}
             </div>
-            <form id="chat-form" class="composer"><textarea id="chat-input" rows="1" placeholder="询问你的录音，例如：哪些录音提到了 Function Calling？" required></textarea><div class="composer-foot"><span>回答将引用真实录音 · 修改操作需要确认</span><button type="submit" aria-label="发送">发送</button></div></form>
+
+            <!-- Composer -->
+            <form id="chat-form" class="border-t border-surface-300 p-4" onsubmit="event.preventDefault();sendChat(document.getElementById('chat-input').value)">
+              <textarea id="chat-input" rows="1" placeholder="询问你的录音，例如：哪些录音提到了 Function Calling？" class="w-full resize-none border-0 bg-transparent text-sm leading-relaxed focus:outline-none" style="max-height:130px" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,130)+'px'"></textarea>
+              <div class="flex items-center justify-between mt-2">
+                <span class="text-xs text-muted">回答将引用真实录音 · 修改操作需要确认</span>
+                <button type="submit" class="px-4 py-2 bg-brand-500 text-white rounded-lg font-semibold text-sm hover:bg-brand-600 transition-colors focus:outline-none">发送</button>
+              </div>
+            </form>
           </section>
-          <aside class="assistant-aside">
-            <div class="aside-card"><p class="eyebrow">CAPABILITIES</p><h3>我可以帮你</h3><ul><li><b>检索</b><span>按日期、主题和关键词查找</span></li><li><b>归纳</b><span>总结周报、结论与待办</span></li><li><b>操作</b><span>经确认后重试或重生成</span></li></ul></div>
-            <div class="aside-card source-guide"><p class="eyebrow">TRUSTED ANSWERS</p><h3>答案有据可查</h3><p>管家回答会附带录音 ID、标题和 Word 下载入口，减少模型编造。</p></div>
+
+          <!-- Sidebar -->
+          <aside class="space-y-4">
+            <div class="bg-white rounded-xl p-5 border border-surface-300">
+              <p class="text-xs font-bold tracking-widest text-muted uppercase mb-4">Capabilities</p>
+              <h3 class="font-semibold mb-4">我可以帮你</h3>
+              <ul class="space-y-4">
+                <li class="grid grid-cols-[40px_1fr] gap-2">
+                  <b class="text-brand-600 text-sm">检索</b>
+                  <span class="text-sm text-muted">按日期、主题和关键词查找</span>
+                </li>
+                <li class="grid grid-cols-[40px_1fr] gap-2">
+                  <b class="text-brand-600 text-sm">归纳</b>
+                  <span class="text-sm text-muted">总结周报、结论与待办</span>
+                </li>
+                <li class="grid grid-cols-[40px_1fr] gap-2">
+                  <b class="text-brand-600 text-sm">操作</b>
+                  <span class="text-sm text-muted">经确认后重试或重生成</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="bg-ink-600 text-white rounded-xl p-5 border border-ink-600 mt-auto">
+              <p class="text-xs font-bold tracking-widest text-gray-400 uppercase mb-4">Trusted Answers</p>
+              <h3 class="font-semibold mb-3">答案有据可查</h3>
+              <p class="text-sm text-gray-300 leading-relaxed">管家回答会附带录音 ID、标题和 Word 下载入口，减少模型编造。</p>
+            </div>
           </aside>
         </div>
       </section>
     </main>
   </div>
 
-  <dialog id="detail"><button class="dialog-close" aria-label="关闭">×</button><p class="eyebrow">RECORDING DETAIL</p><h2></h2><div class="detail-meta"></div><div class="error"></div><audio controls></audio><h3>完整逐字稿</h3><pre></pre></dialog>
+  <!-- Detail Dialog -->
+  <dialog id="detail" class="w-[800px] max-w-[92vw] max-h-[88vh] rounded-2xl p-8 shadow-2xl">
+    <button onclick="document.getElementById('detail').close()" class="float-right w-8 h-8 rounded-lg bg-surface-100 flex items-center justify-center hover:bg-surface-200 transition-colors focus:outline-none">×</button>
+    <p class="text-xs font-bold tracking-widest text-muted uppercase mb-2">Recording Detail</p>
+    <h2 id="detail-title" class="text-xl font-semibold mb-3"></h2>
+    <div id="detail-meta" class="flex gap-2 text-sm text-muted mb-4"></div>
+    <div id="detail-error" class="hidden bg-red-50 text-danger border border-red-200 rounded-lg p-3 mb-4 text-sm"></div>
+    <audio id="detail-audio" controls class="w-full mb-4"></audio>
+    <h3 class="font-semibold mb-2">完整逐字稿</h3>
+    <pre id="detail-transcript" class="bg-surface-50 rounded-xl p-4 max-h-[40vh] overflow-auto text-sm leading-relaxed scrollbar-thin"></pre>
+  </dialog>
+
   <script src="/static/app.js"></script>
 </body>
 </html>

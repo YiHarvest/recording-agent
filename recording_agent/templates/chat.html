@@ -1,1 +1,74 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>录音管家</title><link rel="stylesheet" href="/static/app.css"></head><body><header><div><h1>录音管家</h1><p>基于真实录音记录回答，并通过受控工具执行操作</p></div><a class="button" href="/">返回任务列表</a></header><main><div class="warning">逐字稿会发送到配置的 LLM 接口，请确认符合公司数据安全要求。所有修改操作均需二次确认。</div><section id="conversation" class="panel conversation">{% if not llm_enabled %}<div class="message assistant">LLM 尚未启用，请填写 .env 并重启服务。</div>{% endif %}</section><form id="chat-form" class="chat-form"><textarea id="chat-input" placeholder="例如：上周有哪些录音？" required></textarea><button>发送</button></form></main><script src="/static/chat.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>录音管家</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50: '#f0f5ff', 100: '#e0ebff', 200: '#c7d9fe', 500: '#3569e8', 600: '#2457d6', 700: '#1a45b8' },
+            surface: { 50: '#f8fafc', 100: '#f4f6f9', 200: '#eef1f5', 300: '#e5e9f0' },
+            ink: { 600: '#172033', 500: '#2d3748', 400: '#4a5568' },
+            muted: '#6c768a',
+            success: '#13865f',
+            warning: '#a56712',
+            danger: '#c64242',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .md-content h1 { @apply text-xl font-semibold text-ink-600 border-b border-surface-300 pb-2 mb-4 mt-6 first:mt-0 }
+    .md-content h2 { @apply text-lg font-semibold text-ink-600 mb-3 mt-5 }
+    .md-content h3 { @apply text-base font-semibold text-ink-600 mb-2 mt-4 }
+    .md-content p { @apply my-2 leading-relaxed }
+    .md-content ul { @apply list-disc list-inside my-2 space-y-1 }
+    .md-content ol { @apply list-decimal list-inside my-2 space-y-1 }
+    .md-content code { @apply bg-surface-200 text-brand-500 px-1.5 py-0.5 rounded text-sm font-mono border border-surface-300 }
+    .md-content pre { @apply bg-ink-600 rounded-lg p-4 my-3 overflow-x-auto }
+    .md-content pre code { @apply bg-transparent text-surface-100 border-0 p-0 }
+    .md-content blockquote { @apply border-l-4 border-brand-500 bg-brand-50 pl-4 py-2 my-3 text-muted italic }
+    .md-content table { @apply w-full border-collapse my-3 }
+    .md-content th { @apply bg-surface-100 font-semibold text-left px-3 py-2 border border-surface-300 }
+    .md-content td { @apply px-3 py-2 border border-surface-300 }
+    .md-content a { @apply text-brand-500 hover:underline }
+    #chat-input:focus { outline: none; border-color: #e5e9f0; box-shadow: none; }
+    .scrollbar-thin { scrollbar-width: thin; scrollbar-color: #c3ccda transparent; }
+    .scrollbar-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #c3ccda; border-radius: 9px; }
+  </style>
+</head>
+<body class="bg-surface-100 text-ink-600 min-h-screen">
+  <header class="flex items-center justify-between px-8 py-6 bg-white border-b border-surface-300">
+    <div>
+      <h1 class="text-xl font-semibold">录音管家</h1>
+      <p class="text-sm text-muted mt-1">基于真实录音记录回答，并通过受控工具执行操作</p>
+    </div>
+    <a href="/" class="px-4 py-2 bg-white border border-surface-300 rounded-xl font-semibold text-sm hover:bg-surface-50 transition-colors">返回任务列表</a>
+  </header>
+
+  <main class="max-w-4xl mx-auto p-8">
+    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 text-sm text-amber-800">
+      逐字稿会发送到配置的 LLM 接口，请确认符合公司数据安全要求。所有修改操作均需二次确认。
+    </div>
+
+    <section id="conversation" class="bg-white rounded-2xl border border-surface-300 p-6 min-h-[60vh] max-h-[70vh] overflow-y-auto scrollbar-thin space-y-6">
+      {% if not llm_enabled %}<div class="max-w-[85%] p-4 rounded-xl text-sm leading-relaxed bg-surface-50 border border-surface-300 rounded-tl-sm">LLM 尚未启用，请填写 .env 并重启服务。</div>{% endif %}
+    </section>
+
+    <form id="chat-form" class="mt-4 flex gap-3">
+      <textarea id="chat-input" placeholder="例如：上周有哪些录音？" aria-label="消息内容" class="flex-1 min-h-[80px] px-4 py-3 bg-white border border-surface-300 rounded-xl text-sm resize-none focus:outline-none focus:ring-0"></textarea>
+      <button id="send-button" type="submit" class="px-6 bg-brand-500 text-white rounded-xl font-semibold hover:bg-brand-600 transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-60">发送</button>
+    </form>
+  </main>
+
+  <script src="/static/chat.js"></script>
+</body>
+</html>
