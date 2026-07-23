@@ -1,7 +1,8 @@
 :root{font-family:-apple-system,"SF Pro Text","Segoe UI","Microsoft YaHei UI","PingFang SC","Noto Sans SC",sans-serif}
 ::selection{background:#dbe6ff;color:#173a86}
 button,input,textarea{font-family:inherit}
-button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #89aaff;outline-offset:2px}
+button:focus,input:focus,textarea:focus,a:focus{outline:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--blue)}
 .workspace{background:#f3f5f8}
 .view{background:var(--canvas);box-shadow:0 0 0 24px var(--canvas)}
 .content-card,.chat-panel,.aside-card,.stat{border-radius:14px}
